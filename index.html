@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DrawMaster Studio</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#1a1a1a;font-size:14px}
+.app{width:100%;min-height:100vh;background:#fff}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e0e0e0;background:#fff}
+.logo{font-size:16px;font-weight:500;letter-spacing:-0.3px;display:flex;align-items:center;gap:8px}
+.logo i{font-size:20px;color:#7F77DD}
+.logo span{color:#888;font-weight:400;font-size:13px}
+.level-btns{display:flex;gap:4px}
+.lvl-btn{padding:4px 10px;border-radius:20px;border:1px solid #ddd;background:transparent;cursor:pointer;font-size:12px;color:#888;transition:all .15s}
+.lvl-btn.active{background:#f0f0f0;color:#1a1a1a;border-color:#aaa;font-weight:500}
+.nav{display:flex;gap:0;border-bottom:1px solid #e0e0e0;background:#fff;padding:0 16px;overflow-x:auto}
+.nav-tab{padding:10px 14px;font-size:13px;cursor:pointer;color:#888;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.nav-tab.active{color:#1a1a1a;border-bottom-color:#7F77DD;font-weight:500}
+.content{padding:16px}
+.section{display:none}
+.section.active{display:block}
+canvas{display:block}
+.pose-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.pose-btn{padding:6px 4px;border:1px solid #e0e0e0;border-radius:6px;background:#f9f9f9;cursor:pointer;font-size:11px;color:#888;text-align:center;transition:all .15s}
+.pose-btn:hover,.pose-btn.active{border-color:#7F77DD;color:#534AB7;background:#EEEDFE}
+.slider-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.slider-row label{font-size:11px;color:#888;width:90px;flex-shrink:0}
+.slider-row input[type=range]{flex:1;accent-color:#7F77DD}
+.slider-row .val{font-size:11px;color:#888;width:30px;text-align:right}
+.panel-title{font-size:11px;font-weight:600;color:#aaa;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.two-col{display:grid;grid-template-columns:1fr 280px;gap:12px}
+@media(max-width:700px){.two-col{grid-template-columns:1fr}}
+.canvas-wrap{background:#f0eff8;border-radius:8px;border:1px solid #e0e0e0;overflow:hidden;position:relative}
+.controls-panel{display:flex;flex-direction:column;gap:12px;max-height:600px;overflow-y:auto}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:12px}
+.style-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.style-tab{padding:5px 12px;border-radius:20px;border:1px solid #e0e0e0;background:transparent;cursor:pointer;font-size:12px;color:#888;transition:all .15s}
+.style-tab.active{background:#EEEDFE;color:#534AB7;border-color:#AFA9EC}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.lesson-card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:12px;cursor:pointer;transition:all .15s}
+.lesson-card:hover{border-color:#AFA9EC;background:#EEEDFE}
+.lesson-card .tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;display:inline-block;margin-bottom:6px}
+.tag-cartoon{background:#EAF3DE;color:#3B6D11}
+.tag-realism{background:#E6F1FB;color:#185FA5}
+.tag-manga{background:#FBEAF0;color:#993556}
+.tag-base{background:#F1EFE8;color:#5F5E5A}
+.lesson-card h4{font-size:13px;font-weight:500;margin-bottom:4px}
+.lesson-card p{font-size:11px;color:#888;line-height:1.5}
+.prog-bar{height:3px;background:#e0e0e0;border-radius:2px;margin-top:8px}
+.prog-fill{height:100%;border-radius:2px;background:#7F77DD}
+.theory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.theory-grid{grid-template-columns:1fr}}
+.theory-card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:14px}
+.theory-icon{font-size:22px;margin-bottom:8px}
+.theory-card h4{font-size:13px;font-weight:500;margin-bottom:6px}
+.theory-card p{font-size:11px;color:#888;line-height:1.6}
+.hint{background:#f9f8ff;border-left:3px solid #7F77DD;padding:10px 12px;border-radius:0 6px 6px 0;font-size:12px;color:#666;margin-bottom:12px;line-height:1.6}
+.canvas-hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#888;background:#fff;padding:4px 10px;border-radius:20px;border:1px solid #e0e0e0;pointer-events:none;white-space:nowrap}
+.btn{padding:6px 14px;border-radius:6px;border:1px solid #ddd;background:transparent;cursor:pointer;font-size:12px;color:#1a1a1a;transition:all .15s}
+.btn:hover{background:#f0f0f0}
+.btn-primary{background:#7F77DD;color:#fff;border-color:#534AB7}
+.btn-primary:hover{background:#534AB7}
+.flex-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <i class="ti ti-pencil-plus"></i>
+      DrawMaster Studio
+      <span>— para desenhistas</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:12px;color:#888">nível:</span>
+      <div class="level-btns">
+        <button class="lvl-btn active" onclick="setLevel('ini',this)">iniciante</button>
+        <button class="lvl-btn" onclick="setLevel('int',this)">intermediário</button>
+        <button class="lvl-btn" onclick="setLevel('avd',this)">avançado</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-tab active" onclick="showTab('manequim',this)"><i class="ti ti-man"></i> Manequim 3D</div>
+    <div class="nav-tab" onclick="showTab('licoes',this)"><i class="ti ti-book"></i> Lições</div>
+    <div class="nav-tab" onclick="showTab('teoria',this)"><i class="ti ti-bulb"></i> Teoria</div>
+    <div class="nav-tab" onclick="showTab('galeria',this)"><i class="ti ti-photo"></i> Referências</div>
+  </div>
+
+  <div class="content">
+
+    <div class="section active" id="tab-manequim">
+      <div class="hint" id="level-hint">💡 <strong>Iniciante:</strong> Use as poses prontas e observe as proporções básicas do corpo humano.</div>
+      <div class="two-col">
+        <div>
+          <div class="canvas-wrap" style="height:420px">
+            <canvas id="mannequinCanvas"></canvas>
+            <div class="canvas-hint">arraste para girar · scroll para zoom</div>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="panel-title">poses rápidas</div>
+            <div class="pose-grid">
+              <button class="pose-btn active" onclick="applyPose('anatomica',this)">Anatômica</button>
+              <button class="pose-btn" onclick="applyPose('repouso',this)">Repouso</button>
+              <button class="pose-btn" onclick="applyPose('acao',this)">Ação</button>
+              <button class="pose-btn" onclick="applyPose('luta',this)">Combate</button>
+              <button class="pose-btn" onclick="applyPose('danca',this)">Dança</button>
+              <button class="pose-btn" onclick="applyPose('sentar',this)">Sentado</button>
+              <button class="pose-btn" onclick="applyPose('caminhar',this)">Caminhar</button>
+              <button class="pose-btn" onclick="applyPose('joelho',this)">De joelhos</button>
+            </div>
+            <div class="flex-row">
+              <button class="btn" onclick="resetPose()"><i class="ti ti-refresh"></i> Resetar</button>
+              <button class="btn" onclick="toggleWireframe()"><i class="ti ti-box-model"></i> <span id="wf-label">Wireframe</span></button>
+              <button class="btn btn-primary" onclick="savePose()"><i class="ti ti-download"></i> Salvar pose</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-panel">
+          <div class="card">
+            <div class="panel-title">cabeça &amp; tronco</div>
+            <div class="slider-row"><label>Cabeça H</label><input type="range" min="-40" max="40" value="0" id="s-headH" oninput="updateJoint('headH',this.value)"><span class="val" id="v-headH">0°</span></div>
+            <div class="slider-row"><label>Cabeça V</label><input type="range" min="-30" max="30" value="0" id="s-headV" oninput="updateJoint('headV',this.value)"><span class="val" id="v-headV">0°</span></div>
+            <div class="slider-row"><label>Tronco</label><input type="range" min="-30" max="30" value="0" id="s-torso" oninput="updateJoint('torso',this.value)"><span class="val" id="v-torso">0°</span></div>
+            <div class="slider-row"><label>Quadril H</label><input type="range" min="-20" max="20" value="0" id="s-hipH" oninput="updateJoint('hipH',this.value)"><span class="val" id="v-hipH">0°</span></div>
+          </div>
+          <div class="card">
+            <div class="panel-title">braços</div>
+            <div class="slider-row"><label>Ombro Dir ↕</label><input type="range" min="-90" max="90" value="0" id="s-rShoulderV" oninput="updateJoint('rShoulderV',this.value)"><span class="val" id="v-rShoulderV">0°</span></div>
+            <div class="slider-row"><label>Ombro Dir ↔</label><input type="range" min="-60" max="90" value="0" id="s-rShoulderH" oninput="updateJoint('rShoulderH',this.value)"><span class="val" id="v-rShoulderH">0°</span></div>
+            <div class="slider-row"><label>Cotovelo Dir</label><input type="range" min="0" max="140" value="0" id="s-rElbow" oninput="updateJoint('rElbow',this.value)"><span class="val" id="v-rElbow">0°</span></div>
+            <div class="slider-row"><label>Ombro Esq ↕</label><input type="range" min="-90" max="90" value="0" id="s-lShoulderV" oninput="updateJoint('lShoulderV',this.value)"><span class="val" id="v-lShoulderV">0°</span></div>
+            <div class="slider-row"><label>Ombro Esq ↔</label><input type="range" min="-60" max="90" value="0" id="s-lShoulderH" oninput="updateJoint('lShoulderH',this.value)"><span class="val" id="v-lShoulderH">0°</span></div>
+            <div class="slider-row"><label>Cotovelo Esq</label><input type="range" min="0" max="140" value="0" id="s-lElbow" oninput="updateJoint('lElbow',this.value)"><span class="val" id="v-lElbow">0°</span></div>
+          </div>
+          <div class="card">
+            <div class="panel-title">pernas</div>
+            <div class="slider-row"><label>Coxa Dir ↕</label><input type="range" min="-80" max="60" value="0" id="s-rHipV" oninput="updateJoint('rHipV',this.value)"><span class="val" id="v-rHipV">0°</span></div>
+            <div class="slider-row"><label>Joelho Dir</label><input type="range" min="0" max="130" value="0" id="s-rKnee" oninput="updateJoint('rKnee',this.value)"><span class="val" id="v-rKnee">0°</span></div>
+            <div class="slider-row"><label>Coxa Esq ↕</label><input type="range" min="-80" max="60" value="0" id="s-lHipV" oninput="updateJoint('lHipV',this.value)"><span class="val" id="v-lHipV">0°</span></div>
+            <div class="slider-row"><label>Joelho Esq</label><input type="range" min="0" max="130" value="0" id="s-lKnee" oninput="updateJoint('lKnee',this.value)"><span class="val" id="v-lKnee">0°</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-licoes">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <span style="font-size:13px;color:#888">filtrar por estilo:</span>
+        <div class="style-tabs">
+          <button class="style-tab active" onclick="filterLessons('todos',this)">Todos</button>
+          <button class="style-tab" onclick="filterLessons('cartoon',this)">Cartoon</button>
+          <button class="style-tab" onclick="filterLessons('realismo',this)">Realismo</button>
+          <button class="style-tab" onclick="filterLessons('manga',this)">Mangá</button>
+        </div>
+      </div>
+      <div class="lesson-grid" id="lesson-grid"></div>
+    </div>
+
+    <div class="section" id="tab-teoria">
+      <div class="hint">📐 Fundamentos que todo desenhista precisa dominar, independente do estilo.</div>
+      <div class="theory-grid" id="theory-grid"></div>
+    </div>
+
+    <div class="section" id="tab-galeria">
+      <div class="hint">🎨 Estude as proporções e características visuais de cada estilo antes de desenhar.</div>
+      <div id="ref-content"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var currentLevel='ini';
+var wireframe=false;
+var joints={headH:0,headV:0,torso:0,hipH:0,rShoulderV:0,rShoulderH:0,rElbow:0,lShoulderV:0,lShoulderH:0,lElbow:0,rHipV:0,rKnee:0,lHipV:0,lKnee:0};
+var scene,camera,renderer,mannequin={};
+var rotY=0.3,rotX=-0.1,zoom=1,isDragging=false,lastX,lastY;
+
+var levelHints={
+  ini:'💡 <strong>Iniciante:</strong> Use as poses prontas e observe as proporções básicas do corpo humano.',
+  int:'💡 <strong>Intermediário:</strong> Ajuste as articulações manualmente para criar poses dinâmicas e expressivas.',
+  avd:'💡 <strong>Avançado:</strong> Explore poses complexas, perspectiva em escorço e referências de anatomia profunda.'
+};
+
+function setLevel(l,btn){
+  currentLevel=l;
+  document.querySelectorAll('.lvl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('level-hint').innerHTML=levelHints[l];
+  renderLessons();
+}
+
+function showTab(id,tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  tab.classList.add('active');
+}
+
+function initThree(){
+  var wrap=document.querySelector('.canvas-wrap');
+  var canvas=document.getElementById('mannequinCanvas');
+  canvas.width=wrap.offsetWidth||680;
+  canvas.height=420;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(45,canvas.width/canvas.height,0.1,100);
+  camera.position.set(0,1.5,5);
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setSize(canvas.width,canvas.height);
+  renderer.setClearColor(0xF0EFF8,1);
+
+  var ambLight=new THREE.AmbientLight(0xffffff,0.6);
+  scene.add(ambLight);
+  var dirLight=new THREE.DirectionalLight(0xffffff,0.8);
+  dirLight.position.set(3,5,3);
+  scene.add(dirLight);
+  var dirLight2=new THREE.DirectionalLight(0x8888ff,0.3);
+  dirLight2.position.set(-3,2,-2);
+  scene.add(dirLight2);
+
+  buildMannequin();
+  animate();
+
+  canvas.addEventListener('mousedown',e=>{isDragging=true;lastX=e.clientX;lastY=e.clientY});
+  window.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    rotY+=(e.clientX-lastX)*0.01;
+    rotX+=(e.clientY-lastY)*0.005;
+    rotX=Math.max(-0.6,Math.min(0.6,rotX));
+    lastX=e.clientX;lastY=e.clientY;
+  });
+  window.addEventListener('mouseup',()=>isDragging=false);
+  canvas.addEventListener('wheel',e=>{zoom+=e.deltaY*0.001;zoom=Math.max(0.5,Math.min(2,zoom));e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchstart',e=>{isDragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchmove',e=>{
+    if(!isDragging)return;
+    rotY+=(e.touches[0].clientX-lastX)*0.015;
+    rotX+=(e.touches[0].clientY-lastY)*0.008;
+    rotX=Math.max(-0.6,Math.min(0.6,rotX));
+    lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+    e.preventDefault();
+  },{passive:false});
+  canvas.addEventListener('touchend',()=>isDragging=false);
+}
+
+function mkMat(hex){
+  if(wireframe)return new THREE.MeshBasicMaterial({color:hex,wireframe:true});
+  return new THREE.MeshLambertMaterial({color:hex});
+}
+
+function buildMannequin(){
+  scene.children.filter(c=>c.userData.isMannequin).forEach(c=>scene.remove(c));
+  mannequin={};
+  var skinColor=0xF5C4A0,darkColor=0xD4956E,jointColor=0xCCCCCC;
+
+  function box(w,h,d,color){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mkMat(color));}
+  function sph(r,color){return new THREE.Mesh(new THREE.SphereGeometry(r,12,8),mkMat(color));}
+  function cyl(rt,rb,h,color){return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,10),mkMat(color));}
+
+  var root=new THREE.Group();root.userData.isMannequin=true;scene.add(root);
+  mannequin.root=root;
+
+  var hips=new THREE.Group();hips.position.y=0;root.add(hips);
+  var hipsBody=box(0.55,0.25,0.28,skinColor);hips.add(hipsBody);
+  mannequin.hips=hips;
+
+  var spine=new THREE.Group();spine.position.y=0.13;hips.add(spine);
+  mannequin.spine=spine;
+
+  var torsoGroup=new THREE.Group();spine.add(torsoGroup);
+  mannequin.torsoGroup=torsoGroup;
+  var chest=box(0.6,0.35,0.3,skinColor);chest.position.y=0.2;torsoGroup.add(chest);
+  var neck=cyl(0.07,0.08,0.15,skinColor);neck.position.y=0.45;torsoGroup.add(neck);
+
+  var headGroup=new THREE.Group();headGroup.position.y=0.6;torsoGroup.add(headGroup);
+  mannequin.headGroup=headGroup;
+  var head=box(0.28,0.32,0.26,skinColor);headGroup.add(head);
+  var eyes1=box(0.06,0.04,0.02,0x334455);eyes1.position.set(0.07,0.04,0.13);headGroup.add(eyes1);
+  var eyes2=box(0.06,0.04,0.02,0x334455);eyes2.position.set(-0.07,0.04,0.13);headGroup.add(eyes2);
+  var nose=box(0.04,0.05,0.04,darkColor);nose.position.set(0,-0.03,0.14);headGroup.add(nose);
+
+  function makeArm(side){
+    var mult=side==='r'?1:-1;
+    var sg=new THREE.Group();sg.position.set(mult*0.38,0.2,0);torsoGroup.add(sg);
+    var ua=cyl(0.07,0.075,0.32,skinColor);ua.position.y=-0.16;sg.add(ua);
+    var eg=new THREE.Group();eg.position.y=-0.32;sg.add(eg);
+    var s=sph(0.075,jointColor);eg.add(s);
+    var fa=cyl(0.06,0.07,0.28,skinColor);fa.position.y=-0.14;eg.add(fa);
+    var hand=box(0.09,0.12,0.05,skinColor);hand.position.y=-0.3;eg.add(hand);
+    if(side==='r'){mannequin.rShoulderGroup=sg;mannequin.rElbowGroup=eg;}
+    else{mannequin.lShoulderGroup=sg;mannequin.lElbowGroup=eg;}
+  }
+  makeArm('r');makeArm('l');
+
+  function makeLeg(side){
+    var mult=side==='r'?1:-1;
+    var hg=new THREE.Group();hg.position.set(mult*0.16,-0.13,0);hips.add(hg);
+    var thigh=cyl(0.1,0.09,0.38,skinColor);thigh.position.y=-0.19;hg.add(thigh);
+    var kg=new THREE.Group();kg.position.y=-0.38;hg.add(kg);
+    var ks=sph(0.09,jointColor);kg.add(ks);
+    var shin=cyl(0.08,0.075,0.34,skinColor);shin.position.y=-0.17;kg.add(shin);
+    var foot=box(0.1,0.08,0.2,skinColor);foot.position.set(0,-0.36,0.05);kg.add(foot);
+    if(side==='r'){mannequin.rHipGroup=hg;mannequin.rKneeGroup=kg;}
+    else{mannequin.lHipGroup=hg;mannequin.lKneeGroup=kg;}
+  }
+  makeLeg('r');makeLeg('l');
+
+  var floor=new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshLambertMaterial({color:0xDDDAF0,transparent:true,opacity:0.5}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-0.55;floor.userData.isMannequin=true;scene.add(floor);
+
+  updateMannequin();
+}
+
+function updateMannequin(){
+  if(!mannequin.headGroup)return;
+  var D=Math.PI/180;
+  mannequin.headGroup.rotation.y=joints.headH*D;
+  mannequin.headGroup.rotation.x=joints.headV*D;
+  mannequin.torsoGroup.rotation.z=joints.torso*D*0.5;
+  mannequin.hips.rotation.z=joints.hipH*D*0.3;
+  mannequin.rShoulderGroup.rotation.z=-(joints.rShoulderV)*D;
+  mannequin.rShoulderGroup.rotation.x=joints.rShoulderH*D;
+  mannequin.rElbowGroup.rotation.z=-joints.rElbow*D;
+  mannequin.lShoulderGroup.rotation.z=joints.lShoulderV*D;
+  mannequin.lShoulderGroup.rotation.x=joints.lShoulderH*D;
+  mannequin.lElbowGroup.rotation.z=joints.lElbow*D;
+  mannequin.rHipGroup.rotation.x=joints.rHipV*D;
+  mannequin.rKneeGroup.rotation.x=joints.rKnee*D;
+  mannequin.lHipGroup.rotation.x=joints.lHipV*D;
+  mannequin.lKneeGroup.rotation.x=joints.lKnee*D;
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  if(mannequin.root){
+    mannequin.root.rotation.y=rotY;
+    mannequin.root.rotation.x=rotX;
+    var s=1/zoom;mannequin.root.scale.set(s,s,s);
+  }
+  renderer.render(scene,camera);
+}
+
+function updateJoint(name,val){
+  joints[name]=parseFloat(val);
+  document.getElementById('v-'+name).textContent=Math.round(val)+'°';
+  updateMannequin();
+}
+
+function applyPose(pose,btn){
+  document.querySelectorAll('.pose-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  var poses={
+    anatomica:{headH:0,headV:0,torso:0,hipH:0,rShoulderV:0,rShoulderH:0,rElbow:0,lShoulderV:0,lShoulderH:0,lElbow:0,rHipV:0,rKnee:0,lHipV:0,lKnee:0},
+    repouso:{headH:5,headV:5,torso:5,hipH:3,rShoulderV:-20,rShoulderH:10,rElbow:25,lShoulderV:-20,lShoulderH:10,lElbow:25,rHipV:0,rKnee:0,lHipV:0,lKnee:0},
+    acao:{headH:15,headV:-5,torso:15,hipH:10,rShoulderV:80,rShoulderH:30,rElbow:45,lShoulderV:-40,lShoulderH:-15,lElbow:0,rHipV:-60,rKnee:0,lHipV:20,lKnee:60},
+    luta:{headH:20,headV:0,torso:20,hipH:15,rShoulderV:70,rShoulderH:40,rElbow:90,lShoulderV:40,lShoulderH:-20,lElbow:110,rHipV:-40,rKnee:20,lHipV:25,lKnee:50},
+    danca:{headH:-20,headV:5,torso:-15,hipH:12,rShoulderV:85,rShoulderH:0,rElbow:20,lShoulderV:30,lShoulderH:20,lElbow:60,rHipV:-20,rKnee:0,lHipV:35,lKnee:80},
+    sentar:{headH:0,headV:-5,torso:-10,hipH:0,rShoulderV:-15,rShoulderH:0,rElbow:80,lShoulderV:-15,lShoulderH:0,lElbow:80,rHipV:-80,rKnee:80,lHipV:-80,lKnee:80},
+    caminhar:{headH:5,headV:0,torso:8,hipH:10,rShoulderV:-35,rShoulderH:0,rElbow:30,lShoulderV:35,lShoulderH:0,lElbow:10,rHipV:-40,rKnee:0,lHipV:30,lKnee:45},
+    joelho:{headH:0,headV:-10,torso:-5,hipH:0,rShoulderV:-10,rShoulderH:0,rElbow:0,lShoulderV:-10,lShoulderH:0,lElbow:0,rHipV:-80,rKnee:125,lHipV:-80,lKnee:125}
+  };
+  var p=poses[pose]||poses.anatomica;
+  Object.keys(p).forEach(k=>{
+    joints[k]=p[k];
+    var s=document.getElementById('s-'+k);
+    var v=document.getElementById('v-'+k);
+    if(s)s.value=p[k];
+    if(v)v.textContent=Math.round(p[k])+'°';
+  });
+  updateMannequin();
+}
+
+function resetPose(){
+  document.querySelectorAll('.pose-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.pose-btn').classList.add('active');
+  applyPose('anatomica',document.querySelector('.pose-btn'));
+}
+
+function toggleWireframe(){
+  wireframe=!wireframe;
+  document.getElementById('wf-label').textContent=wireframe?'Sólido':'Wireframe';
+  buildMannequin();
+}
+
+function savePose(){
+  var name=prompt('Nome para a pose:','Minha pose');
+  if(name){
+    var data=JSON.stringify({name:name,joints:joints},null,2);
+    var blob=new Blob([data],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name.replace(/\s+/g,'_')+'.json';
+    a.click();
+  }
+}
+
+var lessons=[
+  {title:'Proporções do corpo',style:'base',level:'ini',desc:'A regra das 8 cabeças e como aplicar.',prog:30},
+  {title:'Formas básicas',style:'base',level:'ini',desc:'Simplifique o corpo em cilindros e esferas.',prog:60},
+  {title:'Linha de ação',style:'base',level:'ini',desc:'O ritmo e fluxo de uma pose dinâmica.',prog:10},
+  {title:'Rosto cartoon',style:'cartoon',level:'ini',desc:'Olhos grandes, expressão exagerada, simplicidade.',prog:0},
+  {title:'Corpo cartoon',style:'cartoon',level:'ini',desc:'Exagero proporcional e formas arredondadas.',prog:0},
+  {title:'Olhos de mangá',style:'manga',level:'ini',desc:'Estrutura, brilhos e expressão emocional.',prog:0},
+  {title:'Sombra e luz',style:'realismo',level:'int',desc:'Esfumato, gradientes e estudo de valores.',prog:0},
+  {title:'Perspectiva e escorço',style:'realismo',level:'int',desc:'Desenho em perspectiva de 1 e 2 pontos.',prog:0},
+  {title:'Lineart de mangá',style:'manga',level:'int',desc:'Peso de linha, velocidade e expressividade.',prog:0},
+  {title:'Texturas e materiais',style:'cartoon',level:'int',desc:'Superfícies sólidas e patterns animados.',prog:0},
+  {title:'Anatomia muscular',style:'realismo',level:'avd',desc:'Músculos superficiais e sua influência na forma.',prog:0},
+  {title:'Cenários de mangá',style:'manga',level:'avd',desc:'Ambientes detalhados com perspectiva profunda.',prog:0},
+  {title:'Pintura digital',style:'realismo',level:'avd',desc:'Blending, camadas e técnicas de luz avançadas.',prog:0},
+  {title:'Expressões extremas',style:'cartoon',level:'avd',desc:'Squash & stretch emocional e timing.',prog:0},
+];
+
+var filterStyle='todos';
+function filterLessons(s,btn){
+  filterStyle=s;
+  document.querySelectorAll('.style-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLessons();
+}
+
+function renderLessons(){
+  var grid=document.getElementById('lesson-grid');
+  var levelMap={ini:['ini'],int:['ini','int'],avd:['ini','int','avd']};
+  var allowed=levelMap[currentLevel];
+  var filtered=lessons.filter(l=>{
+    var styleOk=filterStyle==='todos'||l.style===filterStyle||l.style==='base';
+    var levelOk=allowed.includes(l.level);
+    return styleOk&&levelOk;
+  });
+  grid.innerHTML=filtered.map(l=>{
+    var tagClass={cartoon:'tag-cartoon',realismo:'tag-realism',manga:'tag-manga',base:'tag-base'}[l.style]||'tag-base';
+    var tagName={cartoon:'Cartoon',realismo:'Realismo',manga:'Mangá',base:'Fundamento'}[l.style]||'Base';
+    return '<div class="lesson-card"><span class="tag '+tagClass+'">'+tagName+'</span><h4>'+l.title+'</h4><p>'+l.desc+'</p><div class="prog-bar"><div class="prog-fill" style="width:'+l.prog+'%"></div></div></div>';
+  }).join('');
+}
+
+var theories=[
+  {icon:'📐',title:'Proporções',text:'O corpo adulto mede entre 7 e 8 cabeças de altura. Mangá usa 6-7, cartoon pode variar de 2 (chibi) a 9 (moda).'},
+  {icon:'💡',title:'Luz e sombra',text:'Defina uma fonte de luz e mantenha consistência. Sombra dá volume; sem ela o desenho parece plano.'},
+  {icon:'🔲',title:'Formas básicas',text:'Toda figura pode ser decomposta em esferas, caixas e cilindros. Domine as formas antes de detalhar.'},
+  {icon:'📏',title:'Perspectiva',text:'Um ponto de fuga para cenas frontais, dois para visão angular. Escorço exige entendimento de volume.'},
+  {icon:'✏️',title:'Peso de linha',text:'Linhas mais grossas em contornos externos, finas nos detalhes internos. Variação de espessura dá vida.'},
+  {icon:'🔄',title:'Linha de ação',text:'Uma linha curva atravessa toda a pose. Ela define o movimento e o ritmo antes de qualquer detalhe.'},
+  {icon:'👁️',title:'Valor e contraste',text:'Escala de cinza de 0 (branco) a 10 (preto). O olho vai ao maior contraste primeiro.'},
+  {icon:'🎭',title:'Expressão',text:'Sobrancelhas fazem 70% da expressão facial. Em mangá e cartoon, olhos e boca são amplificados.'},
+  {icon:'🖼️',title:'Composição',text:'Regra dos terços, espaço negativo e hierarquia visual guiam o olhar do observador pelo desenho.'},
+];
+
+function renderTheory(){
+  document.getElementById('theory-grid').innerHTML=theories.map(t=>'<div class="theory-card"><div class="theory-icon">'+t.icon+'</div><h4>'+t.title+'</h4><p>'+t.text+'</p></div>').join('');
+}
+
+var refs=[
+  {style:'Cartoon',color:'tag-cartoon',items:[
+    {n:'Proporções',d:'Corpo simplificado, cabeça proporcionalmente grande (1/4 a 1/3 da altura). Curvas limpas e linhas expressivas.'},
+    {n:'Olhos',d:'Grandes e redondos, pupilas sólidas. Sobrancelhas grossas e móveis comunicam emoção imediata.'},
+    {n:'Exagero',d:'Squash & stretch: corpo se deforma durante o movimento. Quanto mais extremo, mais cômico.'},
+  ]},
+  {style:'Realismo',color:'tag-realism',items:[
+    {n:'Anatomia',d:'8 cabeças de altura. Ombros = 2 cabeças de largura. Cotovelo alinhado com a cintura.'},
+    {n:'Luz',d:'Identifique highlight, tônus médio, sombra e sombra refletida. A sombra própria e a projetada diferem.'},
+    {n:'Textura',d:'Observe a direção da textura em pele, tecido e cabelo. Siga a forma do volume ao traçar.'},
+  ]},
+  {style:'Mangá',color:'tag-manga',items:[
+    {n:'Olhos',d:'Íris grande com múltiplos brilhos. A geometria dos olhos define personalidade: shonen, shojo, seinen.'},
+    {n:'Proporções',d:'Heróis: 7-8 cabeças. Chibi: 2-3 cabeças. Cabelos volumosos são blocos de forma, não fios individuais.'},
+    {n:'Lineart',d:'Linhas limpas, sem hesitação. Screentones substituem sombras; speed lines indicam movimento.'},
+  ]},
+];
+
+function renderRefs(){
+  document.getElementById('ref-content').innerHTML=refs.map(r=>'<div class="card" style="margin-bottom:10px"><div class="panel-title" style="margin-bottom:10px">'+r.style+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">'+r.items.map(i=>'<div style="background:#f9f9f9;border-radius:6px;padding:10px"><span class="tag '+r.color+'" style="margin-bottom:6px;display:inline-block">'+i.n+'</span><p style="font-size:11px;color:#888;line-height:1.6">'+i.d+'</p></div>').join('')+'</div></div>').join('');
+}
+
+window.addEventListener('load',function(){
+  initThree();
+  renderLessons();
+  renderTheory();
+  renderRefs();
+});
+</script>
+</body>
+</html>
